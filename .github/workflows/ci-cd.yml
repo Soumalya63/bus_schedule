@@ -1,0 +1,101 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+
+      - name: Run FastAPI smoke tests
+        working-directory: backend
+        run: |
+          python -c "
+          from fastapi.testclient import TestClient
+          from app.main import app
+          with TestClient(app) as c:
+              assert c.get('/api/health').status_code == 200
+              routes = c.get('/api/routes').json()
+              stops = c.get('/api/stops').json()
+              assert len(routes) >= 5 and len(stops) >= 20
+              av = c.get('/api/buses/availability', params={'source': stops[0]['stop_name'], 'destination': stops[1]['stop_name'], 'travel_time': '09:30'})
+              assert av.status_code == 200 and len(av.json()['buses']) > 0
+              reg = c.post('/api/auth/register', json={'name': 'CI User', 'email': 'ci@delhi.in', 'phone': '9876543210', 'password': 'secret'})
+              assert reg.status_code in (200, 409)
+              bk = c.post('/api/bookings', json={
+                  'user_email': 'ci@delhi.in', 'passenger_name': 'CI User',
+                  'bus_number': 'DL-1PD-4101', 'route_id': 'R1', 'route_name': 'DTC 764 AC',
+                  'source_stop': stops[0]['stop_name'], 'destination_stop': stops[1]['stop_name'],
+                  'departure_time': '09:33', 'eta_to_stop_minutes': 3, 'journey_minutes': 6,
+                  'seats': 1, 'fare_per_seat': 10, 'payment_method': 'upi', 'payment_detail': 'ci@upi'
+              })
+              assert bk.status_code == 200 and bk.json()['status'] == 'CONFIRMED'
+          print('All backend CI checks passed!')
+          "
+
+  frontend-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build production bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy-pages:
+    needs: [backend-ci, frontend-ci]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

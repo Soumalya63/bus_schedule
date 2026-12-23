@@ -1,0 +1,21 @@
+stop_id,stop_name,stop_lat,stop_lon,line_color
+S01,Rajiv Chowk Metro Gate 4,28.6328,77.2197,#0284C7
+S02,ISBT Kashmere Gate Terminal,28.6675,77.228,#0284C7
+S03,Chandni Chowk / Red Fort,28.6506,77.2303,#0284C7
+S04,Connaught Place Outer Circle,28.6315,77.2167,#0284C7
+S05,Karol Bagh Metro Crossing,28.6514,77.1906,#059669
+S06,Rajouri Garden Main Market,28.6461,77.1211,#059669
+S07,Dwarka Sector 21 Terminal,28.5522,77.0589,#059669
+S08,Janakpuri West Metro,28.6299,77.0827,#059669
+S09,Hauz Khas Enclave,28.5433,77.2066,#DC2626
+S10,INA Market / Dilli Haat,28.5745,77.2093,#DC2626
+S11,AIIMS Trauma / Ring Road,28.5672,77.21,#DC2626
+S12,Saket District Centre,28.5245,77.2103,#DC2626
+S13,Nehru Place Terminal,28.5487,77.2513,#D97706
+S14,Lajpat Nagar Central Market,28.5677,77.2434,#D97706
+S15,Kalkaji Mandir Crossing,28.5504,77.2591,#D97706
+S16,Govindpuri Metro Gate 1,28.5382,77.2607,#D97706
+S17,Rohini Sector 18 Depot,28.7137,77.1065,#7C3AED
+S18,Netaji Subhash Place,28.6957,77.1522,#7C3AED
+S19,Vasant Vihar Depot,28.5581,77.1587,#7C3AED
+S20,Munirka Village Bus Stand,28.5535,77.1729,#7C3AED
